@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda Personnel</title>
+<style>
+:root {
+  --navy: #1F3864;
+  --blue: #2E75B6;
+  --blue-light: #D6E4F0;
+  --green: #1E6B3C;
+  --green-light: #E2EFDA;
+  --purple: #5B2C6F;
+  --purple-light: #EAE3F5;
+  --amber: #7D5A00;
+  --amber-light: #FFF3CD;
+  --red: #C0392B;
+  --red-light: #FADBD8;
+  --grey: #6c757d;
+  --grey-light: #F8F9FA;
+  --border: #DEE2E6;
+  --white: #FFFFFF;
+  --text: #212529;
+  --text-muted: #6C757D;
+  --sidebar-w: 220px;
+  --header-h: 56px;
+  --radius: 8px;
+  --shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 15px; color: var(--text); background: #F0F4F8; min-height: 100vh; }
+
+/* ── Sidebar ── */
+#sidebar {
+  position: fixed; left: 0; top: 0; width: var(--sidebar-w); height: 100vh;
+  background: var(--navy); color: white; display: flex; flex-direction: column;
+  z-index: 100; overflow-y: auto;
+}
+#sidebar .brand { padding: 20px 16px 12px; border-bottom: 1px solid rgba(255,255,255,0.15); }
+#sidebar .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.03em; }
+#sidebar .brand p  { font-size: 12px; opacity: 0.6; margin-top: 2px; }
+#sidebar nav { flex: 1; padding: 12px 0; }
+#sidebar nav a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; color: rgba(255,255,255,0.75); text-decoration: none;
+  font-size: 13.5px; transition: background 0.15s, color 0.15s; cursor: pointer;
+}
+#sidebar nav a:hover { background: rgba(255,255,255,0.1); color: white; }
+#sidebar nav a.active { background: rgba(255,255,255,0.18); color: white; font-weight: 600; }
+#sidebar nav a .icon { font-size: 18px; width: 20px; text-align: center; }
+.nav-section { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; opacity: 0.4; padding: 14px 16px 4px; text-transform: uppercase; }
+#sidebar .sync-area { padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.12); }
+#sidebar .sync-area button { width: 100%; padding: 8px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: var(--radius); font-size: 12px; cursor: pointer; margin-bottom: 6px; }
+#sidebar .sync-area button:hover { background: rgba(255,255,255,0.2); }
+
+/* ── Main ── */
+#main { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
+#topbar {
+  position: sticky; top: 0; z-index: 50; background: white;
+  border-bottom: 1px solid var(--border); height: var(--header-h);
+  display: flex; align-items: center; padding: 0 24px; gap: 12px;
+  box-shadow: var(--shadow);
+}
+#topbar h2 { font-size: 17px; font-weight: 600; color: var(--navy); }
+#topbar .spacer { flex: 1; }
+#topbar .date-pill { background: var(--blue-light); color: var(--navy); font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 20px; }
+#content { flex: 1; padding: 24px; }
+
+/* ── Cards ── */
+.card { background: white; border-radius: 10px; box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 20px; overflow: hidden; }
+.card-header { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+.card-header h3 { font-size: 15px; font-weight: 600; }
+.card-body { padding: 20px; }
+
+/* ── Buttons ── */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--radius); font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: all 0.15s; }
+.btn-primary { background: var(--navy); color: white; }
+.btn-primary:hover { background: #163055; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-outline { border-color: var(--border); background: white; color: var(--text); }
+.btn-outline:hover { background: var(--grey-light); }
+.btn-success { background: var(--green); color: white; }
+.btn-success:hover { background: #155a30; }
+.btn-danger { background: var(--red); color: white; }
+.btn-danger:hover { background: #a53125; }
+
+/* ── Tables ── */
+.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.tbl th { background: var(--navy); color: white; padding: 9px 12px; text-align: left; font-weight: 600; font-size: 12px; }
+.tbl td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tr:hover td { background: #F7FAFF; }
+.tbl tr.cat-musique td:first-child { border-left: 3px solid var(--green); }
+.tbl tr.cat-video   td:first-child { border-left: 3px solid var(--blue); }
+.tbl tr.cat-redac   td:first-child { border-left: 3px solid var(--purple); }
+.tbl tr.cat-autre   td:first-child { border-left: 3px solid var(--amber); }
+
+/* ── Forms ── */
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+.form-control { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px; color: var(--text); background: white; }
+.form-control:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(46,117,182,0.15); }
+select.form-control { cursor: pointer; }
+textarea.form-control { resize: vertical; min-height: 72px; }
+.form-row { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+
+/* ── Modal ── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal { background: white; border-radius: 12px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+.modal-header { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-header h3 { font-size: 16px; font-weight: 600; }
+.modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-muted); line-height: 1; }
+.modal-body { padding: 20px; }
+.modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+
+/* ── Badges ── */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-musique { background: var(--green-light); color: var(--green); }
+.badge-video   { background: var(--blue-light); color: var(--blue); }
+.badge-redac   { background: var(--purple-light); color: var(--purple); }
+.badge-autre   { background: var(--amber-light); color: var(--amber); }
+.badge-ok      { background: var(--green-light); color: var(--green); }
+.badge-wip     { background: var(--amber-light); color: var(--amber); }
+.badge-idea    { background: #EEF; color: #448; }
+
+/* ── Dashboard Annuel ── */
+.annual-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.month-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.month-card .mc-head { background: var(--navy); color: white; padding: 8px 12px; font-size: 13px; font-weight: 700; }
+.month-card .mc-body { padding: 10px 12px; font-size: 12px; color: var(--text-muted); min-height: 70px; cursor: pointer; }
+.month-card .mc-body:hover { background: #F7FAFF; }
+.month-card .mc-body textarea { width: 100%; border: none; background: transparent; font-size: 12px; color: var(--text); resize: none; min-height: 60px; outline: none; font-family: inherit; }
+
+/* ── Calendrier Mensuel ── */
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.cal-head { background: var(--navy); color: white; text-align: center; padding: 6px 2px; font-size: 12px; font-weight: 600; border-radius: 4px; }
+.cal-head.weekend { background: var(--blue); }
+.cal-day {
+  background: white; border: 1px solid var(--border); border-radius: 4px;
+  min-height: 80px; padding: 4px 6px; cursor: pointer; transition: border-color 0.15s;
+}
+.cal-day:hover { border-color: var(--blue); }
+.cal-day.empty { background: #F5F5F5; opacity: 0.5; cursor: default; }
+.cal-day.today { border: 2px solid var(--blue); }
+.cal-day .day-num { font-size: 11px; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
+.cal-day .day-events { font-size: 10px; color: var(--text-muted); line-height: 1.4; }
+.cal-day .day-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin: 1px; }
+.dot-musique { background: var(--green); }
+.dot-video   { background: var(--blue); }
+.dot-redac   { background: var(--purple); }
+.dot-autre   { background: var(--amber); }
+.cal-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.cal-nav h3 { flex: 1; text-align: center; font-size: 16px; font-weight: 600; color: var(--navy); }
+
+/* ── Semainier ── */
+.week-grid { display: grid; gap: 2px; }
+.week-header-row { display: grid; grid-template-columns: 70px repeat(7, 1fr); gap: 2px; }
+.week-header-cell { background: var(--navy); color: white; text-align: center; padding: 6px 2px; font-size: 11px; font-weight: 600; border-radius: 4px; }
+.week-header-cell.weekend { background: var(--blue); }
+.week-row { display: grid; grid-template-columns: 70px repeat(7, 1fr); gap: 2px; }
+.week-time { background: var(--blue-light); color: var(--navy); text-align: center; padding: 8px 2px; font-size: 10px; font-weight: 700; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+.week-cell { background: white; border: 1px solid var(--border); border-radius: 4px; min-height: 52px; padding: 4px; cursor: pointer; transition: border-color 0.15s; font-size: 11px; position: relative; }
+.week-cell:hover { border-color: var(--blue); }
+.week-cell.weekend { background: #F7FAFF; }
+.week-cell-event { background: var(--blue-light); color: var(--navy); border-radius: 3px; padding: 2px 4px; margin-bottom: 2px; font-size: 10px; cursor: pointer; }
+.week-cell-event.musique { background: var(--green-light); color: var(--green); }
+.week-cell-event.video   { background: var(--blue-light); color: var(--blue); }
+.week-cell-event.redac   { background: var(--purple-light); color: var(--purple); }
+.week-cell-event.autre   { background: var(--amber-light); color: var(--amber); }
+.week-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.week-nav h3 { flex: 1; text-align: center; font-size: 15px; font-weight: 600; color: var(--navy); }
+
+/* ── Stats barre ── */
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.stat-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.stat-card .stat-val { font-size: 28px; font-weight: 700; color: var(--navy); }
+.stat-card .stat-lbl { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* ── Mobile bottom nav ── */
+#bottomnav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--navy); z-index: 100; }
+#bottomnav a { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; color: rgba(255,255,255,0.65); text-decoration: none; font-size: 9px; flex: 1; }
+#bottomnav a .icon { font-size: 20px; }
+#bottomnav a.active { color: white; }
+#hamburger { display: none; background: none; border: none; color: var(--navy); font-size: 24px; cursor: pointer; }
+
+/* ── Ideas ── */
+.idea-kanban { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.idea-col { background: var(--grey-light); border-radius: var(--radius); padding: 12px; min-height: 200px; }
+.idea-col-head { font-size: 12px; font-weight: 700; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+.idea-card { background: white; border-radius: var(--radius); padding: 10px 12px; margin-bottom: 8px; border: 1px solid var(--border); font-size: 13px; cursor: pointer; }
+.idea-card:hover { border-color: var(--blue); }
+.idea-card .idea-title { font-weight: 600; margin-bottom: 3px; }
+.idea-card .idea-cat { font-size: 11px; color: var(--text-muted); }
+.idea-add { display: block; text-align: center; padding: 8px; border: 1px dashed var(--border); border-radius: var(--radius); font-size: 12px; color: var(--text-muted); cursor: pointer; margin-top: 6px; }
+.idea-add:hover { border-color: var(--blue); color: var(--blue); }
+
+/* ── Empty state ── */
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+.empty-state .empty-icon { font-size: 40px; margin-bottom: 10px; }
+.empty-state p { font-size: 14px; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  #sidebar { transform: translateX(-100%); transition: transform 0.25s; }
+  #sidebar.open { transform: translateX(0); }
+  #main { margin-left: 0; padding-bottom: 64px; }
+  #bottomnav { display: flex; }
+  #hamburger { display: block; }
+  #content { padding: 14px; }
+  .annual-grid { grid-template-columns: repeat(2, 1fr); }
+  .week-header-row, .week-row { grid-template-columns: 50px repeat(7, 1fr); }
+  .week-time { font-size: 9px; padding: 4px 1px; }
+  .week-cell { min-height: 40px; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  .annual-grid { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+}
+.hidden { display: none !important; }
+.flex { display: flex; }
+.gap-8 { gap: 8px; }
+.ml-auto { margin-left: auto; }
+.mt-12 { margin-top: 12px; }
+.text-muted { color: var(--text-muted); font-size: 13px; }
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.pill-musique { background: var(--green-light); color: var(--green); }
+.pill-video   { background: var(--blue-light);  color: var(--blue); }
+.pill-redac   { background: var(--purple-light); color: var(--purple); }
+.pill-autre   { background: var(--amber-light);  color: var(--amber); }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav id="sidebar">
+  <div class="brand">
+    <h1>📅 Agenda</h1>
+    <p id="username-display">Mon agenda personnel</p>
+  </div>
+  <nav>
+    <div class="nav-section">Vue générale</div>
+    <a href="#" class="active" data-page="dashboard" onclick="nav(this,'dashboard')">
+      <span class="icon">📊</span> Tableau de bord
+    </a>
+    <div class="nav-section">Planning</div>
+    <a href="#" data-page="month" onclick="nav(this,'month')">
+      <span class="icon">📆</span> Calendrier mensuel
+    </a>
+    <a href="#" data-page="week" onclick="nav(this,'week')">
+      <span class="icon">📋</span> Semainier
+    </a>
+    <div class="nav-section">Projets & Suivi</div>
+    <a href="#" data-page="projects" onclick="nav(this,'projects')">
+      <span class="icon">🎯</span> Projets
+    </a>
+    <a href="#" data-page="cr" onclick="nav(this,'cr')">
+      <span class="icon">📝</span> Comptes rendus
+    </a>
+    <div class="nav-section">Créativité</div>
+    <a href="#" data-page="ideas" onclick="nav(this,'ideas')">
+      <span class="icon">💡</span> Carnet d'idées
+    </a>
+  </nav>
+  <div class="sync-area">
+    <button onclick="exportData()">⬇ Exporter (sync)</button>
+    <button onclick="document.getElementById('import-file').click()">⬆ Importer</button>
+    <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)">
+    <div style="font-size:10px;opacity:0.5;margin-top:4px;text-align:center">
+      Partagez le fichier JSON entre vos appareils pour synchroniser.
+    </div>
+  </div>
+</nav>
+
+<!-- Bottom nav mobile -->
+<div id="bottomnav">
+  <a href="#" data-page="dashboard" onclick="nav(this,'dashboard')" class="active">
+    <span class="icon">📊</span>Bord
+  </a>
+  <a href="#" data-page="month" onclick="nav(this,'month')">
+    <span class="icon">📆</span>Mois
+  </a>
+  <a href="#" data-page="week" onclick="nav(this,'week')">
+    <span class="icon">📋</span>Semaine
+  </a>
+  <a href="#" data-page="projects" onclick="nav(this,'projects')">
+    <span class="icon">🎯</span>Projets
+  </a>
+  <a href="#" data-page="cr" onclick="nav(this,'cr')">
+    <span class="icon">📝</span>CR
+  </a>
+  <a href="#" data-page="ideas" onclick="nav(this,'ideas')">
+    <span class="icon">💡</span>Idées
+  </a>
+</div>
+
+<!-- Main -->
+<div id="main">
+  <div id="topbar">
+    <button id="hamburger" onclick="toggleSidebar()">☰</button>
+    <h2 id="page-title">Tableau de bord</h2>
+    <span class="spacer"></span>
+    <span class="date-pill" id="today-pill"></span>
+  </div>
+  <div id="content"></div>
+</div>
+
+<!-- Modal -->
+<div id="modal-overlay" class="modal-overlay hidden" onclick="closeModalIfBg(event)">
+  <div class="modal" id="modal-box">
+    <div class="modal-header">
+      <h3 id="modal-title">Formulaire</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// STOCKAGE
+// ════════════════════════════════════════
+const DB_KEY = 'agenda_v1';
+function loadDB() {
+  try { return JSON.parse(localStorage.getItem(DB_KEY)) || defaultDB(); }
+  catch(e) { return defaultDB(); }
+}
+function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function defaultDB() {
+  return {
+    username: 'Mon agenda',
+    annual: {},      // { 'YYYY-MM': { notes, objectifs, projets, bilan } }
+    events: [],      // { id, date:'YYYY-MM-DD', title, cat, heure, desc }
+    projects: [],    // { id, title, cat, desc, statut, debut, etape }
+    cr: [],          // { id, date, sujet, cat, participants, resume, decisions, actions, docs }
+    ideas: [],       // { id, date, title, cat, inspiration, suite, statut }
+  };
+}
+let db = loadDB();
+
+// ════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════
+let currentPage = 'dashboard';
+function nav(el, page) {
+  if (el) {
+    document.querySelectorAll('[data-page]').forEach(a => a.classList.remove('active'));
+    document.querySelectorAll('[data-page="'+page+'"]').forEach(a => a.classList.add('active'));
+  }
+  currentPage = page;
+  const titles = { dashboard:'Tableau de bord', month:'Calendrier mensuel', week:'Semainier', projects:'Projets', cr:'Comptes rendus', ideas:"Carnet d'idées" };
+  document.getElementById('page-title').textContent = titles[page] || page;
+  const renders = { dashboard: renderDashboard, month: renderMonth, week: renderWeek, projects: renderProjects, cr: renderCR, ideas: renderIdeas };
+  if (renders[page]) renders[page]();
+  if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+  return false;
+}
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+// Date helpers
+const MOIS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const JOURS = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+const JOURS_LONG = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const CAT_LABELS = { musique:'🎵 Musique', video:'🎬 Vidéo', redac:'✍️ Rédaction', autre:'📁 Autre' };
+const CAT_KEYS = ['musique','video','redac','autre'];
+
+function today() { return new Date(); }
+function pad(n) { return String(n).padStart(2,'0'); }
+function dateStr(d) { return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function todayStr() { return dateStr(today()); }
+function monthKey(y,m) { return `${y}-${pad(m+1)}`; }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+// ════════════════════════════════════════
+// DASHBOARD ANNUEL
+// ════════════════════════════════════════
+let dashYear = today().getFullYear();
+function renderDashboard() {
+  const totalEv = db.events.filter(e => e.date && e.date.startsWith(dashYear)).length;
+  const totalProj = db.projects.length;
+  const totalCR = db.cr.length;
+  const totalIdeas = db.ideas.length;
+  let html = `
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-val">${totalEv}</div><div class="stat-lbl">Événements ${dashYear}</div></div>
+    <div class="stat-card"><div class="stat-val">${totalProj}</div><div class="stat-lbl">Projets actifs</div></div>
+    <div class="stat-card"><div class="stat-val">${totalCR}</div><div class="stat-lbl">Comptes rendus</div></div>
+    <div class="stat-card"><div class="stat-val">${totalIdeas}</div><div class="stat-lbl">Idées notées</div></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3>📊 Vue annuelle ${dashYear}</h3>
+      <span class="spacer" style="flex:1"></span>
+      <button class="btn btn-outline btn-sm" onclick="dashYear--;renderDashboard()">◀</button>
+      <button class="btn btn-outline btn-sm" onclick="dashYear++;renderDashboard()">▶</button>
+    </div>
+    <div class="card-body">
+      <div class="annual-grid">`;
+  for (let m = 0; m < 12; m++) {
+    const key = monthKey(dashYear, m);
+    const ann = db.annual[key] || {};
+    const evCount = db.events.filter(e => e.date && e.date.startsWith(key)).length;
+    html += `<div class="month-card">
+      <div class="mc-head">${MOIS[m]} ${dashYear} <small style="opacity:0.7;font-weight:400">${evCount ? evCount+' évén.' : ''}</small></div>
+      <div class="mc-body" onclick="openMonthNote('${key}')">
+        ${ann.notes ? `<div style="white-space:pre-wrap;font-size:11.5px;color:#333">${ann.notes.slice(0,120)}${ann.notes.length>120?'…':''}</div>` : '<span style="opacity:0.45;font-size:11px">Cliquer pour ajouter objectifs / bilan…</span>'}
+      </div>
+    </div>`;
+  }
+  html += `</div></div></div>`;
+  // Projets récents
+  if (db.projects.length) {
+    html += `<div class="card"><div class="card-header"><h3>🎯 Projets récents</h3></div><div class="card-body"><table class="tbl"><tr><th>Projet</th><th>Catégorie</th><th>Statut</th><th>Prochaine étape</th></tr>`;
+    db.projects.slice(-5).reverse().forEach(p => {
+      html += `<tr class="cat-${p.cat}"><td><strong>${p.title}</strong></td><td><span class="badge badge-${p.cat}">${CAT_LABELS[p.cat]||p.cat}</span></td><td>${statusBadge(p.statut)}</td><td style="color:var(--text-muted)">${p.etape||'—'}</td></tr>`;
+    });
+    html += `</table></div></div>`;
+  }
+  document.getElementById('content').innerHTML = html;
+}
+
+function openMonthNote(key) {
+  const ann = db.annual[key] || {};
+  const [y, m] = key.split('-');
+  openModal(`Notes — ${MOIS[parseInt(m)-1]} ${y}`, `
+    <div class="form-group"><label>Objectifs du mois</label>
+      <textarea class="form-control" id="an-obj" rows="3">${ann.objectifs||''}</textarea></div>
+    <div class="form-group"><label>Projets en cours</label>
+      <textarea class="form-control" id="an-proj" rows="3">${ann.projets||''}</textarea></div>
+    <div class="form-group"><label>Réalisations / bilan</label>
+      <textarea class="form-control" id="an-bilan" rows="3">${ann.bilan||''}</textarea></div>
+    <div class="form-group"><label>Notes libres</label>
+      <textarea class="form-control" id="an-notes" rows="3">${ann.notes||''}</textarea></div>
+  `, () => {
+    db.annual[key] = {
+      objectifs: document.getElementById('an-obj').value,
+      projets: document.getElementById('an-proj').value,
+      bilan: document.getElementById('an-bilan').value,
+      notes: document.getElementById('an-notes').value,
+    };
+    saveDB(); closeModal(); renderDashboard();
+  });
+}
+
+// ════════════════════════════════════════
+// CALENDRIER MENSUEL
+// ════════════════════════════════════════
+let calDate = new Date(today().getFullYear(), today().getMonth(), 1);
+function renderMonth() {
+  const y = calDate.getFullYear(), m = calDate.getMonth();
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const key = monthKey(y, m);
+  const monthEvents = {};
+  db.events.filter(e => e.date && e.date.startsWith(key)).forEach(e => {
+    const d = parseInt(e.date.split('-')[2]);
+    if (!monthEvents[d]) monthEvents[d] = [];
+    monthEvents[d].push(e);
+  });
+  let html = `
+  <div class="card">
+    <div class="card-header">
+      <div class="cal-nav" style="width:100%;margin:0">
+        <button class="btn btn-outline btn-sm" onclick="calDate=new Date(calDate.getFullYear(),calDate.getMonth()-1,1);renderMonth()">◀</button>
+        <h3>${MOIS[m]} ${y}</h3>
+        <button class="btn btn-outline btn-sm" onclick="calDate=new Date(calDate.getFullYear(),calDate.getMonth()+1,1);renderMonth()">▶</button>
+        <button class="btn btn-primary btn-sm ml-auto" onclick="openEventModal()">+ Événement</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="cal-grid">`;
+  ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].forEach((j,i) => {
+    html += `<div class="cal-head ${i>=5?'weekend':''}">${j}</div>`;
+  });
+  // Décalage (lundi = 0)
+  const startOffset = (firstDay + 6) % 7;
+  for (let i = 0; i < startOffset; i++) html += `<div class="cal-day empty"></div>`;
+  const todS = todayStr();
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${y}-${pad(m+1)}-${pad(d)}`;
+    const isToday = ds === todS;
+    const evs = monthEvents[d] || [];
+    html += `<div class="cal-day ${isToday?'today':''}" onclick="openEventModal('${ds}')">
+      <div class="day-num">${d}</div>
+      <div class="day-events">
+        ${evs.slice(0,3).map(e=>`<span class="day-dot dot-${e.cat}"></span><span style="font-size:9px">${e.title.slice(0,12)}</span><br>`).join('')}
+        ${evs.length>3?`<span style="font-size:9px;opacity:0.6">+${evs.length-3} autres</span>`:''}
+      </div>
+    </div>`;
+  }
+  html += `</div></div></div>`;
+  // Liste événements du mois
+  const allMonthEv = db.events.filter(e => e.date && e.date.startsWith(key)).sort((a,b)=>a.date.localeCompare(b.date));
+  if (allMonthEv.length) {
+    html += `<div class="card"><div class="card-header"><h3>Événements de ${MOIS[m]}</h3></div><div class="card-body"><table class="tbl"><tr><th>Date</th><th>Heure</th><th>Titre</th><th>Catégorie</th><th>Actions</th></tr>`;
+    allMonthEv.forEach(e => {
+      const dt = new Date(e.date+'T12:00'); const dj = JOURS_LONG[dt.getDay()];
+      html += `<tr class="cat-${e.cat}"><td>${dj} ${parseInt(e.date.split('-')[2])} ${MOIS[parseInt(e.date.split('-')[1])-1]}</td><td>${e.heure||'—'}</td><td><strong>${e.title}</strong>${e.desc?`<br><span style="font-size:11px;color:var(--text-muted)">${e.desc.slice(0,60)}</span>`:''}</td><td><span class="badge badge-${e.cat}">${CAT_LABELS[e.cat]||e.cat}</span></td>
+      <td><button class="btn btn-outline btn-sm" onclick="editEvent('${e.id}')">✏️</button> <button class="btn btn-danger btn-sm" onclick="deleteEvent('${e.id}')">🗑</button></td></tr>`;
+    });
+    html += `</table></div></div>`;
+  }
+  document.getElementById('content').innerHTML = html;
+}
+
+function openEventModal(date, id) {
+  const ev = id ? db.events.find(e=>e.id===id) : null;
+  openModal(ev ? 'Modifier l\'événement' : 'Nouvel événement', `
+    <div class="form-row">
+      <div class="form-group"><label>Date</label><input type="date" class="form-control" id="ev-date" value="${ev?ev.date:date||todayStr()}"></div>
+      <div class="form-group"><label>Heure</label><input type="time" class="form-control" id="ev-heure" value="${ev?ev.heure:''}"></div>
+    </div>
+    <div class="form-group"><label>Titre</label><input type="text" class="form-control" id="ev-title" placeholder="Nom de l'événement" value="${ev?ev.title:''}"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Catégorie</label>
+        <select class="form-control" id="ev-cat">
+          ${CAT_KEYS.map(c=>`<option value="${c}" ${ev&&ev.cat===c?'selected':''}>${CAT_LABELS[c]}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>Description</label><textarea class="form-control" id="ev-desc" rows="3">${ev?ev.desc:''}</textarea></div>
+  `, () => {
+    const t = document.getElementById('ev-title').value.trim();
+    if (!t) return alert('Titre requis');
+    const obj = { id: ev?ev.id:uid(), date: document.getElementById('ev-date').value, heure: document.getElementById('ev-heure').value, title: t, cat: document.getElementById('ev-cat').value, desc: document.getElementById('ev-desc').value };
+    if (ev) { const i = db.events.findIndex(e=>e.id===ev.id); db.events[i] = obj; }
+    else db.events.push(obj);
+    saveDB(); closeModal(); if(currentPage==='month') renderMonth(); else if(currentPage==='week') renderWeek();
+  }, ev ? [{label:'🗑 Supprimer', fn:()=>{ deleteEvent(ev.id); closeModal(); }, cls:'btn-danger btn'}] : []);
+}
+function editEvent(id) { openEventModal(null, id); }
+function deleteEvent(id) {
+  if (!confirm('Supprimer cet événement ?')) return;
+  db.events = db.events.filter(e=>e.id!==id);
+  saveDB(); if(currentPage==='month') renderMonth(); else if(currentPage==='week') renderWeek();
+}
+
+// ════════════════════════════════════════
+// SEMAINIER
+// ════════════════════════════════════════
+let weekStart = getWeekStart(today());
+function getWeekStart(d) {
+  const dt = new Date(d);
+  const day = dt.getDay();
+  const diff = (day === 0 ? -6 : 1 - day);
+  dt.setDate(dt.getDate() + diff);
+  dt.setHours(0,0,0,0);
+  return dt;
+}
+function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate()+n); return r; }
+
+function renderWeek() {
+  const days = Array.from({length:7}, (_,i) => addDays(weekStart, i));
+  const heures = ['7h','8h','9h','10h','11h','12h','13h','14h','15h','16h','17h','18h','19h'];
+  const dStr = d => dateStr(d);
+  const weekEnd = dStr(days[6]);
+  const weekS = dStr(days[0]);
+
+  let html = `
+  <div class="card">
+    <div class="card-header">
+      <div class="week-nav" style="width:100%;margin:0">
+        <button class="btn btn-outline btn-sm" onclick="weekStart=getWeekStart(addDays(weekStart,-7));renderWeek()">◀</button>
+        <h3>Semaine du ${days[0].getDate()} ${MOIS[days[0].getMonth()]} au ${days[6].getDate()} ${MOIS[days[6].getMonth()]} ${days[6].getFullYear()}</h3>
+        <button class="btn btn-outline btn-sm" onclick="weekStart=getWeekStart(addDays(weekStart,7));renderWeek()">▶</button>
+        <button class="btn btn-primary btn-sm ml-auto" onclick="openEventModal()">+ Événement</button>
+      </div>
+    </div>
+    <div class="card-body" style="overflow-x:auto">
+      <div class="week-header-row">
+        <div class="week-time" style="background:var(--navy)"></div>`;
+  days.forEach((d,i) => {
+    const isToday = dStr(d) === todayStr();
+    html += `<div class="week-header-cell ${i>=5?'weekend':''}" ${isToday?'style="background:var(--blue);font-weight:700"':''}>
+      ${JOURS[d.getDay()]} <span style="opacity:0.8">${d.getDate()}</span></div>`;
+  });
+  html += `</div>`;
+  for (let h = 0; h < heures.length - 1; h++) {
+    html += `<div class="week-row"><div class="week-time">${heures[h]}</div>`;
+    days.forEach((d,i) => {
+      const ds = dStr(d);
+      const hNum = h + 7;
+      const dayEvs = db.events.filter(e => e.date === ds && e.heure && parseInt(e.heure.split(':')[0]) === hNum);
+      html += `<div class="week-cell ${i>=5?'weekend':''}" onclick="openEventModal('${ds}')">
+        ${dayEvs.map(e=>`<div class="week-cell-event ${e.cat}" onclick="event.stopPropagation();editEvent('${e.id}')">${e.heure?e.heure.slice(0,5)+' ':''} ${e.title.slice(0,20)}</div>`).join('')}
+      </div>`;
+    });
+    html += `</div>`;
+  }
+  html += `</div></div></div>`;
+
+  // Priorités de la semaine
+  const wKey = `week_${weekS}`;
+  const wn = db.annual[wKey] || {};
+  html += `<div class="card"><div class="card-header"><h3>🎯 Priorités & bilan de la semaine</h3></div><div class="card-body">
+    <div class="form-row">
+      <div class="form-group"><label>Priorités</label><textarea class="form-control" id="w-prio" rows="4" onblur="saveWeekNote('${wKey}')">${wn.prio||''}</textarea></div>
+      <div class="form-group"><label>Bilan fin de semaine</label><textarea class="form-control" id="w-bilan" rows="4" onblur="saveWeekNote('${wKey}')">${wn.bilan||''}</textarea></div>
+    </div>
+  </div></div>`;
+  document.getElementById('content').innerHTML = html;
+}
+function saveWeekNote(key) {
+  db.annual[key] = { prio: document.getElementById('w-prio')?.value||'', bilan: document.getElementById('w-bilan')?.value||'' };
+  saveDB();
+}
+
+// ════════════════════════════════════════
+// PROJETS
+// ════════════════════════════════════════
+let projFilter = 'all';
+function renderProjects() {
+  const statuts = { idee:'💡 Idée', encours:'🔄 En cours', termine:'✅ Terminé', pause:'⏸ En pause' };
+  let html = `<div class="flex gap-8" style="margin-bottom:16px;flex-wrap:wrap">
+    ${['all',...CAT_KEYS].map(c=>`<button class="btn ${projFilter===c?'btn-primary':'btn-outline'} btn-sm" onclick="projFilter='${c}';renderProjects()">${c==='all'?'Tous':CAT_LABELS[c]}</button>`).join('')}
+    <button class="btn btn-success btn-sm ml-auto" onclick="openProjectModal()">+ Nouveau projet</button>
+  </div>`;
+  const filtered = db.projects.filter(p => projFilter==='all' || p.cat===projFilter);
+  if (!filtered.length) {
+    html += `<div class="empty-state"><div class="empty-icon">🎯</div><p>Aucun projet — créez-en un !</p></div>`;
+  } else {
+    html += `<div class="card"><div class="card-body" style="padding:0"><table class="tbl">
+      <tr><th>Projet</th><th>Catégorie</th><th>Début</th><th>Statut</th><th>Prochaine étape</th><th>Actions</th></tr>`;
+    filtered.forEach(p => {
+      html += `<tr class="cat-${p.cat}">
+        <td><strong>${p.title}</strong>${p.desc?`<br><span style="font-size:11px;color:var(--text-muted)">${p.desc.slice(0,60)}</span>`:''}</td>
+        <td><span class="badge badge-${p.cat}">${CAT_LABELS[p.cat]||p.cat}</span></td>
+        <td style="font-size:12px">${p.debut||'—'}</td>
+        <td>${statusBadge(p.statut)}</td>
+        <td style="font-size:12px;color:var(--text-muted)">${p.etape||'—'}</td>
+        <td><button class="btn btn-outline btn-sm" onclick="openProjectModal('${p.id}')">✏️</button> <button class="btn btn-danger btn-sm" onclick="deleteProject('${p.id}')">🗑</button></td>
+      </tr>`;
+    });
+    html += `</table></div></div>`;
+  }
+  document.getElementById('content').innerHTML = html;
+}
+function statusBadge(s) {
+  const m = { idee:'badge-idea', encours:'badge-wip', termine:'badge-ok', pause:'badge badge-autre' };
+  const l = { idee:'💡 Idée', encours:'🔄 En cours', termine:'✅ Terminé', pause:'⏸ Pause' };
+  return `<span class="badge ${m[s]||'badge-idea'}">${l[s]||s||'—'}</span>`;
+}
+function openProjectModal(id) {
+  const p = id ? db.projects.find(x=>x.id===id) : null;
+  openModal(p ? 'Modifier le projet' : 'Nouveau projet', `
+    <div class="form-group"><label>Titre</label><input type="text" class="form-control" id="pr-title" value="${p?p.title:''}" placeholder="Nom du projet"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Catégorie</label>
+        <select class="form-control" id="pr-cat">
+          ${CAT_KEYS.map(c=>`<option value="${c}" ${p&&p.cat===c?'selected':''}>${CAT_LABELS[c]}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label>Statut</label>
+        <select class="form-control" id="pr-statut">
+          ${['idee','encours','termine','pause'].map(s=>`<option value="${s}" ${p&&p.statut===s?'selected':''}>${{idee:'💡 Idée',encours:'🔄 En cours',termine:'✅ Terminé',pause:'⏸ Pause'}[s]}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label>Date de début</label><input type="date" class="form-control" id="pr-debut" value="${p?p.debut:''}"></div>
+    </div>
+    <div class="form-group"><label>Description</label><textarea class="form-control" id="pr-desc" rows="3">${p?p.desc:''}</textarea></div>
+    <div class="form-group"><label>Prochaine étape</label><input type="text" class="form-control" id="pr-etape" value="${p?p.etape:''}" placeholder="Ex : Finir la maquette, Enregistrer le refrain…"></div>
+  `, () => {
+    const t = document.getElementById('pr-title').value.trim();
+    if (!t) return alert('Titre requis');
+    const obj = { id: p?p.id:uid(), title:t, cat: document.getElementById('pr-cat').value, statut: document.getElementById('pr-statut').value, debut: document.getElementById('pr-debut').value, desc: document.getElementById('pr-desc').value, etape: document.getElementById('pr-etape').value };
+    if (p) { const i = db.projects.findIndex(x=>x.id===p.id); db.projects[i]=obj; }
+    else db.projects.push(obj);
+    saveDB(); closeModal(); renderProjects();
+  });
+}
+function deleteProject(id) {
+  if (!confirm('Supprimer ce projet ?')) return;
+  db.projects = db.projects.filter(p=>p.id!==id);
+  saveDB(); renderProjects();
+}
+
+// ════════════════════════════════════════
+// COMPTES RENDUS
+// ════════════════════════════════════════
+function renderCR() {
+  let html = `<div class="flex gap-8" style="margin-bottom:16px;flex-wrap:wrap">
+    <button class="btn btn-primary btn-sm ml-auto" onclick="openCRModal()">+ Nouveau compte rendu</button>
+  </div>`;
+  if (!db.cr.length) {
+    html += `<div class="empty-state"><div class="empty-icon">📝</div><p>Aucun compte rendu — créez-en un !</p></div>`;
+  } else {
+    html += `<div class="card"><div class="card-body" style="padding:0"><table class="tbl">
+      <tr><th>Date</th><th>Sujet</th><th>Catégorie</th><th>Points clés</th><th>Actions à suivre</th><th></th></tr>`;
+    [...db.cr].reverse().forEach(c => {
+      const dt = c.date ? new Date(c.date+'T12:00') : null;
+      const dLabel = dt ? `${dt.getDate()} ${MOIS[dt.getMonth()]} ${dt.getFullYear()}` : '—';
+      html += `<tr class="cat-${c.cat}">
+        <td style="white-space:nowrap;font-size:12px">${dLabel}</td>
+        <td><strong style="cursor:pointer" onclick="openCRModal('${c.id}')">${c.sujet}</strong>${c.participants?`<br><span style="font-size:10px;color:var(--text-muted)">👥 ${c.participants.slice(0,40)}</span>`:''}</td>
+        <td><span class="badge badge-${c.cat}">${CAT_LABELS[c.cat]||c.cat}</span></td>
+        <td style="font-size:12px">${c.decisions?c.decisions.slice(0,80)+'…':'—'}</td>
+        <td style="font-size:12px;color:var(--text-muted)">${c.actions?c.actions.slice(0,80):'—'}</td>
+        <td><button class="btn btn-outline btn-sm" onclick="openCRModal('${c.id}')">✏️</button> <button class="btn btn-danger btn-sm" onclick="deleteCR('${c.id}')">🗑</button></td>
+      </tr>`;
+    });
+    html += `</table></div></div>`;
+  }
+  document.getElementById('content').innerHTML = html;
+}
+function openCRModal(id) {
+  const c = id ? db.cr.find(x=>x.id===id) : null;
+  openModal(c ? 'Modifier le compte rendu' : 'Nouveau compte rendu', `
+    <div class="form-row">
+      <div class="form-group"><label>Date</label><input type="date" class="form-control" id="cr-date" value="${c?c.date:todayStr()}"></div>
+      <div class="form-group"><label>Catégorie</label>
+        <select class="form-control" id="cr-cat">
+          ${CAT_KEYS.map(k=>`<option value="${k}" ${c&&c.cat===k?'selected':''}>${CAT_LABELS[k]}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>Sujet / Objet</label><input type="text" class="form-control" id="cr-sujet" value="${c?c.sujet:''}" placeholder="Ex : Session d'enregistrement, Réunion projet…"></div>
+    <div class="form-group"><label>Participants</label><input type="text" class="form-control" id="cr-part" value="${c?c.participants:''}" placeholder="Noms, intervenants…"></div>
+    <div class="form-group"><label>Résumé des échanges</label><textarea class="form-control" id="cr-resume" rows="4">${c?c.resume:''}</textarea></div>
+    <div class="form-group"><label>Décisions prises</label><textarea class="form-control" id="cr-dec" rows="3">${c?c.decisions:''}</textarea></div>
+    <div class="form-group"><label>Actions à suivre</label><textarea class="form-control" id="cr-actions" rows="3">${c?c.actions:''}</textarea></div>
+    <div class="form-group"><label>📎 Documents / scans (noms des fichiers)</label><textarea class="form-control" id="cr-docs" rows="2" placeholder="Ex : 2026-01-15_Contrat_Musique.pdf">${c?c.docs:''}</textarea></div>
+    <div class="form-group"><label>Idées / à explorer</label><textarea class="form-control" id="cr-idees" rows="2">${c?c.idees:''}</textarea></div>
+  `, () => {
+    const s = document.getElementById('cr-sujet').value.trim();
+    if (!s) return alert('Sujet requis');
+    const obj = { id: c?c.id:uid(), date: document.getElementById('cr-date').value, cat: document.getElementById('cr-cat').value, sujet: s, participants: document.getElementById('cr-part').value, resume: document.getElementById('cr-resume').value, decisions: document.getElementById('cr-dec').value, actions: document.getElementById('cr-actions').value, docs: document.getElementById('cr-docs').value, idees: document.getElementById('cr-idees').value };
+    if (c) { const i = db.cr.findIndex(x=>x.id===c.id); db.cr[i]=obj; }
+    else db.cr.push(obj);
+    saveDB(); closeModal(); renderCR();
+  });
+}
+function deleteCR(id) {
+  if (!confirm('Supprimer ce compte rendu ?')) return;
+  db.cr = db.cr.filter(c=>c.id!==id);
+  saveDB(); renderCR();
+}
+
+// ════════════════════════════════════════
+// IDÉES
+// ════════════════════════════════════════
+const IDEA_STATUTS = { capture:'📥 Capturée', exploration:'🔍 En exploration', action:'🚀 À concrétiser', archive:'📦 Archivée' };
+function renderIdeas() {
+  let html = `<div class="flex gap-8" style="margin-bottom:16px;flex-wrap:wrap">
+    <button class="btn btn-primary btn-sm ml-auto" onclick="openIdeaModal()">+ Nouvelle idée</button>
+  </div>`;
+  const cols = Object.keys(IDEA_STATUTS);
+  html += `<div class="idea-kanban">`;
+  cols.forEach(st => {
+    const ideas = db.ideas.filter(i => i.statut === st);
+    html += `<div class="idea-col">
+      <div class="idea-col-head" style="color:var(--navy)">${IDEA_STATUTS[st]} <span style="opacity:0.5">(${ideas.length})</span></div>`;
+    if (ideas.length) {
+      ideas.forEach(idea => {
+        html += `<div class="idea-card" onclick="openIdeaModal('${idea.id}')">
+          <div class="idea-title">${idea.title}</div>
+          <div style="margin:4px 0"><span class="badge badge-${idea.cat}">${CAT_LABELS[idea.cat]||idea.cat}</span></div>
+          ${idea.inspiration?`<div style="font-size:11px;color:var(--text-muted);margin-top:4px">💡 ${idea.inspiration.slice(0,60)}</div>`:''}
+          ${idea.suite?`<div style="font-size:11px;color:var(--blue);margin-top:3px">→ ${idea.suite.slice(0,50)}</div>`:''}
+        </div>`;
+      });
+    }
+    html += `<span class="idea-add" onclick="openIdeaModal(null,'${st}')">+ Ajouter</span></div>`;
+  });
+  html += `</div>`;
+  document.getElementById('content').innerHTML = html;
+}
+function openIdeaModal(id, defaultStatut) {
+  const idea = id ? db.ideas.find(x=>x.id===id) : null;
+  openModal(idea ? 'Modifier l\'idée' : 'Nouvelle idée', `
+    <div class="form-group"><label>Titre / Concept</label><input type="text" class="form-control" id="id-title" value="${idea?idea.title:''}" placeholder="Ex : EP acoustique, Série de portraits, Reportage local…"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Catégorie</label>
+        <select class="form-control" id="id-cat">
+          ${CAT_KEYS.map(c=>`<option value="${c}" ${idea&&idea.cat===c?'selected':''}>${CAT_LABELS[c]}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label>Statut</label>
+        <select class="form-control" id="id-statut">
+          ${Object.keys(IDEA_STATUTS).map(s=>`<option value="${s}" ${(idea?idea.statut:defaultStatut||'capture')===s?'selected':''}>${IDEA_STATUTS[s]}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>Inspiration / Source</label><textarea class="form-control" id="id-inspi" rows="2" placeholder="D'où vient cette idée ?">${idea?idea.inspiration:''}</textarea></div>
+    <div class="form-group"><label>Suite à donner</label><textarea class="form-control" id="id-suite" rows="2" placeholder="Première action concrète, ressource à chercher…">${idea?idea.suite:''}</textarea></div>
+    <div class="form-group"><label>Notes libres</label><textarea class="form-control" id="id-notes" rows="3">${idea?idea.notes:''}</textarea></div>
+  `, () => {
+    const t = document.getElementById('id-title').value.trim();
+    if (!t) return alert('Titre requis');
+    const obj = { id: idea?idea.id:uid(), date: idea?idea.date:todayStr(), title:t, cat: document.getElementById('id-cat').value, statut: document.getElementById('id-statut').value, inspiration: document.getElementById('id-inspi').value, suite: document.getElementById('id-suite').value, notes: document.getElementById('id-notes').value };
+    if (idea) { const i = db.ideas.findIndex(x=>x.id===idea.id); db.ideas[i]=obj; }
+    else db.ideas.push(obj);
+    saveDB(); closeModal(); renderIdeas();
+  });
+}
+
+// ════════════════════════════════════════
+// MODAL
+// ════════════════════════════════════════
+function openModal(title, bodyHTML, onSave, extraBtns) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = bodyHTML;
+  const footer = document.getElementById('modal-footer');
+  footer.innerHTML = '';
+  if (extraBtns) extraBtns.forEach(b => {
+    const btn = document.createElement('button');
+    btn.className = b.cls || 'btn btn-outline';
+    btn.textContent = b.label;
+    btn.onclick = b.fn;
+    footer.appendChild(btn);
+  });
+  const cancelBtn = document.createElement('button');
+  cancelBtn.className = 'btn btn-outline'; cancelBtn.textContent = 'Annuler'; cancelBtn.onclick = closeModal;
+  const saveBtn = document.createElement('button');
+  saveBtn.className = 'btn btn-primary'; saveBtn.textContent = 'Enregistrer'; saveBtn.onclick = onSave;
+  footer.appendChild(cancelBtn); footer.appendChild(saveBtn);
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+function closeModalIfBg(e) { if (e.target === document.getElementById('modal-overlay')) closeModal(); }
+
+// ════════════════════════════════════════
+// EXPORT / IMPORT
+// ════════════════════════════════════════
+function exportData() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `agenda_${todayStr()}.json`; a.click();
+  URL.revokeObjectURL(url);
+}
+function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (!imported.events && !imported.cr && !imported.projects) throw new Error('Format invalide');
+      // Fusion intelligente (priorité à l'importé pour les IDs existants)
+      ['events','projects','cr','ideas'].forEach(k => {
+        const existing = db[k] || []; const incoming = imported[k] || [];
+        const existingIds = new Set(existing.map(x=>x.id));
+        incoming.forEach(item => {
+          if (!existingIds.has(item.id)) existing.push(item);
+          else { const i = existing.findIndex(x=>x.id===item.id); existing[i] = item; }
+        });
+        db[k] = existing;
+      });
+      db.annual = Object.assign({}, db.annual, imported.annual || {});
+      saveDB(); alert('Données importées et fusionnées !'); nav(null, currentPage);
+    } catch(err) { alert('Erreur : fichier non valide.\n'+err.message); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+(function init() {
+  const now = today();
+  const days = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  document.getElementById('today-pill').textContent = `${days[now.getDay()]} ${now.getDate()} ${MOIS[now.getMonth()]} ${now.getFullYear()}`;
+  document.getElementById('username-display').textContent = db.username || 'Mon agenda';
+  renderDashboard();
+})();
+</script>
+</body>
+</html>
+<!-- PATCH MAIL : injecté après le body principal -->
+<script>
+// ════════════════════════════════════════
+// MODULE MAIL — Lecture Gmail via Claude API
+// ════════════════════════════════════════
+
+// Ajout de l'entrée dans la sidebar
+(function patchNav() {
+  const syncArea = document.querySelector('#sidebar .sync-area');
+  const divider = document.createElement('div');
+  divider.className = 'nav-section';
+  divider.textContent = 'Messagerie';
+  const link = document.createElement('a');
+  link.href = '#';
+  link.setAttribute('data-page', 'mail');
+  link.setAttribute('onclick', "nav(this,'mail')");
+  link.innerHTML = '<span class="icon">📧</span> Boîte mail';
+  syncArea.parentNode.insertBefore(divider, syncArea);
+  syncArea.parentNode.insertBefore(link, syncArea);
+
+  // Ajout dans le bottom nav mobile
+  const bn = document.getElementById('bottomnav');
+  const mailLink = document.createElement('a');
+  mailLink.href = '#';
+  mailLink.setAttribute('data-page', 'mail');
+  mailLink.setAttribute('onclick', "nav(this,'mail')");
+  mailLink.innerHTML = '<span class="icon">📧</span>Mail';
+  bn.appendChild(mailLink);
+})();
+
+// ── Styles spécifiques mail ──
+const mailStyle = document.createElement('style');
+mailStyle.textContent = `
+.mail-filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; align-items:center; }
+.mail-list { display:flex; flex-direction:column; gap:8px; }
+.mail-item { background:white; border:1px solid var(--border); border-radius:8px; padding:12px 16px; cursor:pointer; transition:border-color .15s; }
+.mail-item:hover { border-color:var(--blue); }
+.mail-item.unread { border-left:3px solid var(--blue); }
+.mail-item .mail-from { font-size:12px; color:var(--text-muted); margin-bottom:2px; }
+.mail-item .mail-subject { font-weight:600; font-size:14px; margin-bottom:4px; }
+.mail-item .mail-snippet { font-size:12px; color:var(--text-muted); }
+.mail-item .mail-meta { display:flex; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap; }
+.mail-item .mail-date { font-size:11px; color:var(--text-muted); margin-left:auto; }
+.mail-loading { text-align:center; padding:40px; color:var(--text-muted); font-size:14px; }
+.mail-actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+.mail-detail { background:white; border:1px solid var(--border); border-radius:10px; padding:20px; margin-bottom:16px; }
+.mail-detail .md-header { border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:14px; }
+.mail-detail .md-body { font-size:14px; line-height:1.7; white-space:pre-wrap; word-break:break-word; }
+`;
+document.head.appendChild(mailStyle);
+
+// ── État ──
+let mailState = {
+  threads: [],
+  loading: false,
+  filter: 'is:unread',
+  filterLabel: 'Non lus',
+  detail: null,
+};
+
+const MAIL_FILTERS = [
+  { q: 'is:unread', label: '🔵 Non lus' },
+  { q: 'is:important', label: '⭐ Importants' },
+  { q: 'newer_than:3d', label: '📅 3 derniers jours' },
+  { q: 'newer_than:7d', label: '📅 7 derniers jours' },
+  { q: '', label: '📥 Tous (récents)' },
+];
+
+// ── Rendu principal ──
+async function renderMail() {
+  document.getElementById('content').innerHTML = `<div class="mail-loading">⏳ Chargement de vos emails…</div>`;
+  await fetchMails(mailState.filter);
+}
+
+async function fetchMails(query) {
+  mailState.loading = true;
+  mailState.filter = query;
+  mailState.detail = null;
+
+  const filterBar = MAIL_FILTERS.map(f =>
+    `<button class="btn btn-sm ${mailState.filter===f.q?'btn-primary':'btn-outline'}" onclick="setMailFilter('${f.q}')">${f.label}</button>`
+  ).join('');
+
+  let html = `<div class="mail-filters">${filterBar}
+    <button class="btn btn-outline btn-sm ml-auto" onclick="fetchMails('${query}')">🔄 Rafraîchir</button>
+  </div>`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        mcp_servers: [{ type: 'url', url: 'https://gmailmcp.googleapis.com/mcp/v1', name: 'gmail' }],
+        system: 'Tu es un assistant qui récupère des emails Gmail et renvoies UNIQUEMENT un JSON valide, sans markdown, sans texte avant ou après. Format : {"threads":[{"id":"...","subject":"...","from":"...","snippet":"...","date":"...","unread":true,"labels":[]}]}',
+        messages: [{
+          role: 'user',
+          content: `Recherche les 15 derniers fils de discussion Gmail avec la requête "${query || 'in:inbox'}". Retourne uniquement le JSON demandé.`
+        }]
+      })
+    });
+    const data = await res.json();
+    const raw = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+    let parsed;
+    try {
+      const clean = raw.replace(/```json|```/g,'').trim();
+      parsed = JSON.parse(clean);
+    } catch(e) {
+      throw new Error('Réponse JSON invalide');
+    }
+    mailState.threads = parsed.threads || [];
+
+    if (!mailState.threads.length) {
+      html += `<div class="empty-state"><div class="empty-icon">📭</div><p>Aucun email trouvé pour ce filtre.</p></div>`;
+    } else {
+      html += `<div class="mail-list">`;
+      mailState.threads.forEach((t, i) => {
+        const isUnread = t.unread;
+        html += `<div class="mail-item ${isUnread?'unread':''}" onclick="openMailDetail(${i})">
+          <div class="mail-from">De : ${escHtml(t.from||'—')}</div>
+          <div class="mail-subject">${escHtml(t.subject||'(sans objet)')}</div>
+          <div class="mail-snippet">${escHtml((t.snippet||'').slice(0,120))}</div>
+          <div class="mail-meta">
+            ${isUnread?'<span class="badge" style="background:var(--blue-light);color:var(--blue)">Non lu</span>':''}
+            <span class="mail-date">${formatMailDate(t.date)}</span>
+          </div>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+  } catch(e) {
+    html += `<div class="empty-state"><div class="empty-icon">⚠️</div><p>Impossible de charger les emails.<br><small>${e.message}</small></p></div>`;
+  }
+
+  mailState.loading = false;
+  document.getElementById('content').innerHTML = html;
+}
+
+function setMailFilter(q) {
+  mailState.filter = q;
+  fetchMails(q);
+}
+
+// ── Détail d'un email ──
+async function openMailDetail(idx) {
+  const t = mailState.threads[idx];
+  if (!t) return;
+
+  const filterBar = MAIL_FILTERS.map(f =>
+    `<button class="btn btn-sm ${mailState.filter===f.q?'btn-primary':'btn-outline'}" onclick="setMailFilter('${f.q}')">${f.label}</button>`
+  ).join('');
+
+  document.getElementById('content').innerHTML = `
+    <div class="mail-filters">
+      <button class="btn btn-outline btn-sm" onclick="fetchMails('${mailState.filter}')">← Retour</button>
+      ${filterBar}
+    </div>
+    <div class="mail-loading">⏳ Chargement du contenu…</div>`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        mcp_servers: [{ type: 'url', url: 'https://gmailmcp.googleapis.com/mcp/v1', name: 'gmail' }],
+        system: 'Récupère le contenu complet du fil de discussion Gmail demandé et retourne UNIQUEMENT un JSON valide sans markdown. Format : {"subject":"...","from":"...","date":"...","body":"...","hasAttachments":false}',
+        messages: [{
+          role: 'user',
+          content: `Récupère le contenu complet du fil de discussion Gmail avec l'ID "${t.id}". Retourne uniquement le JSON.`
+        }]
+      })
+    });
+    const data = await res.json();
+    const raw = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+    let detail;
+    try {
+      detail = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    } catch(e) {
+      detail = { subject: t.subject, from: t.from, date: t.date, body: t.snippet };
+    }
+    mailState.detail = { ...t, ...detail };
+    renderMailDetail(mailState.detail);
+  } catch(e) {
+    mailState.detail = t;
+    renderMailDetail(t);
+  }
+}
+
+function renderMailDetail(m) {
+  const filterBar = MAIL_FILTERS.map(f =>
+    `<button class="btn btn-sm ${mailState.filter===f.q?'btn-primary':'btn-outline'}" onclick="setMailFilter('${f.q}')">${f.label}</button>`
+  ).join('');
+
+  document.getElementById('content').innerHTML = `
+    <div class="mail-filters">
+      <button class="btn btn-outline btn-sm" onclick="fetchMails('${mailState.filter}')">← Retour</button>
+      ${filterBar}
+    </div>
+    <div class="mail-detail">
+      <div class="md-header">
+        <h2 style="font-size:17px;font-weight:700;color:var(--navy);margin-bottom:8px">${escHtml(m.subject||'(sans objet)')}</h2>
+        <div style="font-size:13px;color:var(--text-muted)">De : <strong>${escHtml(m.from||'—')}</strong></div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px">${formatMailDate(m.date)}</div>
+        ${m.hasAttachments?'<div style="font-size:12px;margin-top:6px">📎 Pièce(s) jointe(s)</div>':''}
+      </div>
+      <div class="md-body">${escHtml(m.body||m.snippet||'')}</div>
+      <div class="mail-actions" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
+        <button class="btn btn-primary btn-sm" onclick="mailToEvent()">📅 Créer un événement</button>
+        <button class="btn btn-outline btn-sm" onclick="mailToCR()">📝 Créer un compte rendu</button>
+        <button class="btn btn-outline btn-sm" onclick="mailToIdea()">💡 Ajouter aux idées</button>
+      </div>
+    </div>`;
+}
+
+// ── Conversion mail → agenda ──
+function mailToEvent() {
+  const m = mailState.detail;
+  if (!m) return;
+  openEventModal(todayStr());
+  setTimeout(() => {
+    const t = document.getElementById('ev-title');
+    const d = document.getElementById('ev-desc');
+    if (t) t.value = m.subject || '';
+    if (d) d.value = `De : ${m.from||''}\n\n${(m.body||m.snippet||'').slice(0,300)}`;
+  }, 50);
+}
+function mailToCR() {
+  const m = mailState.detail;
+  if (!m) return;
+  openCRModal();
+  setTimeout(() => {
+    const s = document.getElementById('cr-sujet');
+    const p = document.getElementById('cr-part');
+    const r = document.getElementById('cr-resume');
+    if (s) s.value = m.subject || '';
+    if (p) p.value = m.from || '';
+    if (r) r.value = (m.body||m.snippet||'').slice(0,500);
+  }, 50);
+}
+function mailToIdea() {
+  const m = mailState.detail;
+  if (!m) return;
+  openIdeaModal();
+  setTimeout(() => {
+    const t = document.getElementById('id-title');
+    const n = document.getElementById('id-notes');
+    if (t) t.value = m.subject || '';
+    if (n) n.value = (m.body||m.snippet||'').slice(0,300);
+  }, 50);
+}
+
+// ── Utilitaires ──
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function formatMailDate(ds) {
+  if (!ds) return '';
+  try {
+    const d = new Date(ds);
+    if (isNaN(d)) return ds;
+    const now = new Date();
+    const diff = now - d;
+    if (diff < 86400000) return d.toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'});
+    if (diff < 7*86400000) return JOURS_LONG[d.getDay()] + ' ' + d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    return `${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`;
+  } catch(e) { return ds; }
+}
+
+// ── Enregistrer la page dans le routeur ──
+const _origNav = nav;
+// La fonction nav() existante délègue via le tableau renders
+// On l'étend ici directement en patchant le tableau interne
+(function extendNav() {
+  const origContent = document.getElementById('content');
+  const origNav = window.nav;
+  window.nav = function(el, page) {
+    if (page === 'mail') {
+      if (el) {
+        document.querySelectorAll('[data-page]').forEach(a => a.classList.remove('active'));
+        document.querySelectorAll('[data-page="mail"]').forEach(a => a.classList.add('active'));
+      }
+      currentPage = 'mail';
+      document.getElementById('page-title').textContent = 'Boîte mail';
+      renderMail();
+      if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+      return false;
+    }
+    return origNav(el, page);
+  };
+})();
+</script>
